@@ -127,6 +127,7 @@ function modeButton(node, name) {
             if (pos[0] > split) {
                 const w = first(mouseNode);
                 if (w) w.value = !w.value;
+                if (w && !w.value) this.value = MODES[0]; // FIRST off: back to original
             } else {
                 this.value = pos[0] < (MARGIN + split) / 2 ? MODES[0] : MODES[1];
             }
