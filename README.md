@@ -215,14 +215,12 @@ A box editor drawn directly on the node's canvas, so it works in the **classic L
 
 ## MI Text Edit
 
-Put it after a text model (or any node that outputs a STRING): the generated text appears in a box you can edit, and the node outputs your version.
+Put it after a text model (or any node that outputs a STRING). A button at the top chooses what it does:
 
-- **pause** on (default): when a new text arrives, the flow stops. Edit it and press **Run** again to continue with your text; that run does not ask the model again (unless its output also feeds other nodes).
-- **pause** off: the text goes straight on. Your later edits are used while the model returns the same text; a different answer replaces them.
-- The model's text is shown in gray; the words you type or change are white (classic LiteGraph frontend).
-- The text and your edits are saved with the workflow.
+- **original** (default): the text goes straight on, without stopping. The box shows it, read only.
+- **edited**: you can change the text and your version is used. New incoming texts are ignored, so your changes are not overwritten. If the box is empty, the first text is fetched and the flow stops so you can edit it.
 
-With pause on and a randomized seed on the text model, the runs alternate: one asks the model and stops, the next continues with your text.
+The model's text is shown in gray and the words you type or change in white (classic LiteGraph frontend). To get a new text, go back to **original** (it replaces your changes on the next run) or empty the box.
 
 ## Where the data is stored
 

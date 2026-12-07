@@ -2,6 +2,10 @@ import { app } from "../../scripts/app.js";
 
 const MODEL_COLOR = "#999"; // text from the model
 const OWN_COLOR = "#fff"; // words you typed or changed
+const ACCENT = "#e0702d";
+const MODES = ["original", "edited"];
+const MARGIN = 15;
+const BTN_H = 22;
 
 // Marks which words of `edited` are not part of `source` (longest common subsequence).
 function ownWords(source, edited) {
@@ -46,6 +50,7 @@ function paint(node) {
     }
     if (layer.parentElement !== area.parentElement) area.after(layer);
 
+    area.readOnly = find("mode")?.value !== "edited";
     const value = area.value, source = String(find("source")?.value ?? "");
     const box = [area.offsetLeft + area.clientLeft, area.offsetTop + area.clientTop, area.clientWidth, area.clientHeight];
     const key = JSON.stringify([value, source, box]);
@@ -66,8 +71,51 @@ function paint(node) {
     layer.scrollTop = area.scrollTop;
 }
 
+// two-part button "original | edited"
+function modeButton(node, name) {
+    return node.addCustomWidget({
+        type: "mi_text_mode",
+        name,
+        value: MODES[0],
+        options: {},
+        computeSize: (width) => [width, BTN_H + 4],
+        computeLayoutSize: () => ({ minHeight: BTN_H + 4, maxHeight: BTN_H + 4, minWidth: 200 }),
+        draw(ctx, drawNode, _width, y) {
+            const half = (drawNode.size[0] - 2 * MARGIN) / 2;
+            ctx.save();
+            ctx.font = "bold 12px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            MODES.forEach((mode, i) => {
+                const x = MARGIN + i * half, on = this.value === mode;
+                ctx.fillStyle = on ? ACCENT : "#2a2c2e";
+                ctx.strokeStyle = on ? ACCENT : "#555";
+                ctx.beginPath();
+                ctx.roundRect(x + 1, y + 2, half - 2, BTN_H, 5);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = on ? "#fff" : "#999";
+                ctx.fillText(mode, x + half / 2, y + 2 + BTN_H / 2);
+            });
+            ctx.restore();
+        },
+        mouse(event, pos, mouseNode) {
+            if (event.type !== "pointerdown" && event.type !== "mousedown") return false;
+            this.value = pos[0] < mouseNode.size[0] / 2 ? MODES[0] : MODES[1];
+            mouseNode.setDirtyCanvas(true, true);
+            return true;
+        },
+    });
+}
+
 app.registerExtension({
     name: "MI_text_edit.Editor",
+
+    getCustomWidgets() {
+        return {
+            MI_TEXT_MODE: (node, name) => ({ widget: modeButton(node, name) }),
+        };
+    },
 
     async beforeRegisterNodeDef(nodeType, nodeData) {
         if (nodeData.name !== "MI_text_edit") return;
@@ -78,25 +126,25 @@ app.registerExtension({
         nodeType.prototype.onNodeCreated = function () {
             onNodeCreated?.apply(this, arguments);
             // internal state: saved with the workflow but not shown
-            for (const name of ["source", "hold"]) {
-                const w = find(this, name);
-                if (!w) continue;
-                w.hidden = true;
-                w.options = { ...w.options, hidden: true };
-                w.computeSize = () => [0, -4];
+            const source = find(this, "source");
+            if (source) {
+                source.hidden = true;
+                source.options = { ...source.options, hidden: true };
+                source.computeSize = () => [0, -4];
             }
             this.setSize([Math.max(this.size[0], 360), Math.max(this.size[1], 260)]);
         };
 
-        // the first version saved the text box before the pause switch: put the values back
+        // nodes saved with the first versions had a pause switch: their values do not
+        // line up with the current widgets, so start them clean
         const onConfigure = nodeType.prototype.onConfigure;
-        nodeType.prototype.onConfigure = function (info) {
+        nodeType.prototype.onConfigure = function () {
             onConfigure?.apply(this, arguments);
-            const [edited, pause] = info?.widgets_values ?? [];
-            if (typeof edited !== "string" || typeof pause !== "boolean") return;
-            const e = find(this, "edited"), p = find(this, "pause");
-            if (e) e.value = edited;
-            if (p) p.value = pause;
+            if (MODES.includes(find(this, "mode")?.value)) return;
+            for (const [name, value] of [["mode", MODES[0]], ["edited", ""], ["source", ""]]) {
+                const w = find(this, name);
+                if (w) w.value = value;
+            }
         };
 
         const onDrawForeground = nodeType.prototype.onDrawForeground;
@@ -108,18 +156,11 @@ app.registerExtension({
         const onExecuted = nodeType.prototype.onExecuted;
         nodeType.prototype.onExecuted = function (message) {
             onExecuted?.apply(this, arguments);
-            const set = (name, value) => {
+            if (!message?.mi_text) return;
+            // a text arrived: put it in the box
+            for (const name of ["edited", "source"]) {
                 const w = find(this, name);
-                if (w) w.value = value;
-            };
-            if (message?.mi_text) {
-                // a new text arrived: put it in the box
-                const text = message.mi_text[0];
-                set("edited", text);
-                set("source", text);
-                set("hold", !!find(this, "pause")?.value);
-            } else if (message?.mi_text_resumed) {
-                set("hold", false);
+                if (w) w.value = message.mi_text[0];
             }
             this.setDirtyCanvas(true, true);
             paint(this);
