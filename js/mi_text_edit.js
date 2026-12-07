@@ -47,6 +47,11 @@ function paint(node) {
         layer.style.cssText = "position:absolute;overflow:hidden;pointer-events:none;box-sizing:border-box;margin:0;";
         area.addEventListener("input", () => paint(node));
         area.addEventListener("scroll", () => paint(node));
+        // no floating copy of the text when the mouse rests on the box
+        const noTooltip = () => { area.title = ""; };
+        noTooltip();
+        area.addEventListener("mouseover", noTooltip);
+        area.addEventListener("mousemove", noTooltip);
     }
     if (layer.parentElement !== area.parentElement) area.after(layer);
 
