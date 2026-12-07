@@ -6,7 +6,7 @@
 
 ## Description (About field, max 350 characters)
 
-Pack of 6 ComfyUI custom nodes: MI Lora (multi-LoRA, trigger words, Civitai lookup), MI Unet Rate (rate and comment your models), MI Embedding (embedding picker), MI Compare 3 Images, MI Save Image (preview, then save on demand) and MI Reroute Sound (plays a WAV).
+Pack of 8 ComfyUI custom nodes: MI Lora (multi-LoRA, trigger words, Civitai lookup), MI Unet Rate (rate and comment your models), MI Embedding (embedding picker), MI Compare 3 Images, MI Save Image (preview, then save on demand), MI Reroute Sound (plays a WAV), MI Bounding Boxes and MI Text Edit (edit generated text).
 
 ## Website
 
