@@ -71,7 +71,8 @@ function paint(node) {
     layer.scrollTop = area.scrollTop;
 }
 
-const FIRST_W = 80; // room for the "FIRST" label and its switch
+const FIRST_W = 94; // room for the "FIRST" label and its switch, plus the space before it
+const GAP = 10; // space between the two buttons
 const SW_W = 34;
 const SW_H = 18;
 
@@ -86,21 +87,21 @@ function modeButton(node, name) {
         computeSize: (width) => [width, BTN_H + 4],
         computeLayoutSize: () => ({ minHeight: BTN_H + 4, maxHeight: BTN_H + 4, minWidth: 260 }),
         draw(ctx, drawNode, _width, y) {
-            const half = (drawNode.size[0] - 2 * MARGIN - FIRST_W) / 2;
+            const btnW = (drawNode.size[0] - 2 * MARGIN - FIRST_W - GAP) / 2;
             ctx.save();
             ctx.font = "bold 12px sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             MODES.forEach((mode, i) => {
-                const x = MARGIN + i * half, on = this.value === mode;
+                const x = MARGIN + i * (btnW + GAP), on = this.value === mode;
                 ctx.fillStyle = on ? ACCENT : "#2a2c2e";
                 ctx.strokeStyle = on ? ACCENT : "#555";
                 ctx.beginPath();
-                ctx.roundRect(x + 1, y + 2, half - 2, BTN_H, 5);
+                ctx.roundRect(x, y + 2, btnW, BTN_H, 5);
                 ctx.fill();
                 ctx.stroke();
                 ctx.fillStyle = on ? "#fff" : "#999";
-                ctx.fillText(mode, x + half / 2, y + 2 + BTN_H / 2);
+                ctx.fillText(mode, x + btnW / 2, y + 2 + BTN_H / 2);
             });
 
             const on = !!first(drawNode)?.value;
