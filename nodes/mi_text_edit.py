@@ -9,12 +9,15 @@ class MI_text_edit:
     so the model is not asked and your changes are never overwritten. With an empty box
     the first text is fetched and the flow stops there so you can edit it.
 
-    The `mode` button and the hidden `source` widget are handled by js/mi_text_edit.js.
+    FIRST on: nothing after this node runs; you get the text here first.
+
+    The `mode` and FIRST buttons and the hidden `source` widget are handled by js/mi_text_edit.js.
     """
 
     DESCRIPTION = (
         "original: the incoming text goes straight on. "
-        "edited: change the text and it is used instead; new incoming texts are ignored."
+        "edited: change the text and it is used instead; new incoming texts are ignored. "
+        "FIRST on: the nodes after this one do not run."
     )
 
     @classmethod
@@ -26,6 +29,7 @@ class MI_text_edit:
                 "mode": ("MI_TEXT_MODE", {"default": "original"}),
                 "edited": ("STRING", {"multiline": True, "default": ""}),
                 "source": ("STRING", {"default": ""}),  # last text received
+                "first": ("BOOLEAN", {"default": False}),  # last, to keep saved values in place
             },
         }
 
@@ -35,17 +39,17 @@ class MI_text_edit:
     OUTPUT_NODE = True
     CATEGORY = "MI nodes"
 
-    def check_lazy_status(self, mode, edited, source, text=None):
+    def check_lazy_status(self, mode, edited, source, first=False, text=None):
         if mode == "edited" and edited.strip():
             return []
         return ["text"] if text is None else []
 
-    def run(self, mode, edited, source, text=None):
+    def run(self, mode, edited, source, first=False, text=None):
         if mode == "edited" and edited.strip():
-            return {"result": (edited,)}
+            return {"result": (ExecutionBlocker(None) if first else edited,)}
         text = text or ""
         # in edited mode with an empty box: show the text and wait for your changes
-        out = ExecutionBlocker(None) if mode == "edited" else text
+        out = ExecutionBlocker(None) if first or mode == "edited" else text
         return {"ui": {"mi_text": [text]}, "result": (out,)}
 
 

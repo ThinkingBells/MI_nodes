@@ -71,17 +71,22 @@ function paint(node) {
     layer.scrollTop = area.scrollTop;
 }
 
-// two-part button "original | edited"
+const FIRST_W = 80; // room for the "FIRST" label and its switch
+const SW_W = 34;
+const SW_H = 18;
+
+// "original | edited" button, plus the FIRST switch (kept in the hidden `first` widget)
 function modeButton(node, name) {
+    const first = (n) => n.widgets?.find((w) => w.name === "first");
     return node.addCustomWidget({
         type: "mi_text_mode",
         name,
         value: MODES[0],
         options: {},
         computeSize: (width) => [width, BTN_H + 4],
-        computeLayoutSize: () => ({ minHeight: BTN_H + 4, maxHeight: BTN_H + 4, minWidth: 200 }),
+        computeLayoutSize: () => ({ minHeight: BTN_H + 4, maxHeight: BTN_H + 4, minWidth: 260 }),
         draw(ctx, drawNode, _width, y) {
-            const half = (drawNode.size[0] - 2 * MARGIN) / 2;
+            const half = (drawNode.size[0] - 2 * MARGIN - FIRST_W) / 2;
             ctx.save();
             ctx.font = "bold 12px sans-serif";
             ctx.textAlign = "center";
@@ -97,11 +102,33 @@ function modeButton(node, name) {
                 ctx.fillStyle = on ? "#fff" : "#999";
                 ctx.fillText(mode, x + half / 2, y + 2 + BTN_H / 2);
             });
+
+            const on = !!first(drawNode)?.value;
+            const x = drawNode.size[0] - MARGIN - SW_W, sy = y + 2 + (BTN_H - SW_H) / 2;
+            ctx.textAlign = "right";
+            ctx.fillStyle = on ? "#fff" : "#999";
+            ctx.fillText("FIRST", x - 6, y + 2 + BTN_H / 2);
+            ctx.fillStyle = on ? ACCENT : "#3a3c3e";
+            ctx.strokeStyle = on ? ACCENT : "#555";
+            ctx.beginPath();
+            ctx.roundRect(x, sy, SW_W, SW_H, SW_H / 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = on ? "#fff" : "#bbb";
+            ctx.beginPath();
+            ctx.arc(x + (on ? SW_W - SW_H / 2 : SW_H / 2), sy + SW_H / 2, 6, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
         },
         mouse(event, pos, mouseNode) {
             if (event.type !== "pointerdown" && event.type !== "mousedown") return false;
-            this.value = pos[0] < mouseNode.size[0] / 2 ? MODES[0] : MODES[1];
+            const split = mouseNode.size[0] - MARGIN - FIRST_W;
+            if (pos[0] > split) {
+                const w = first(mouseNode);
+                if (w) w.value = !w.value;
+            } else {
+                this.value = pos[0] < (MARGIN + split) / 2 ? MODES[0] : MODES[1];
+            }
             mouseNode.setDirtyCanvas(true, true);
             return true;
         },
@@ -126,11 +153,12 @@ app.registerExtension({
         nodeType.prototype.onNodeCreated = function () {
             onNodeCreated?.apply(this, arguments);
             // internal state: saved with the workflow but not shown
-            const source = find(this, "source");
-            if (source) {
-                source.hidden = true;
-                source.options = { ...source.options, hidden: true };
-                source.computeSize = () => [0, -4];
+            for (const name of ["source", "first"]) {
+                const w = find(this, name);
+                if (!w) continue;
+                w.hidden = true;
+                w.options = { ...w.options, hidden: true };
+                w.computeSize = () => [0, -4];
             }
             this.setSize([Math.max(this.size[0], 360), Math.max(this.size[1], 260)]);
         };
