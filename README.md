@@ -220,7 +220,7 @@ Put it after a text model (or any node that outputs a STRING). A button at the t
 - **original** (default): the text goes straight on, without stopping. The box shows it, read only.
 - **edited**: you can change the text and your version is used. New incoming texts are ignored, so your changes are not overwritten. If the box is empty, the first text is fetched and the flow stops so you can edit it.
 
-- **FIRST** switch (orange = on): nothing after this node runs, so you get the text here first. Turn it off to let it go on; in **original** mode that run may ask the model again, so switch to **edited** to keep the text you saw.
+- **FIRST** switch (orange = on): the flow starts at this node. What comes before it is not run and the text in the box is sent on, in either mode. A node before it still runs if its output is also connected somewhere else (a preview, a sound node...).
 
 The model's text is shown in gray and the words you type or change in white (classic LiteGraph frontend). To get a new text, go back to **original** (it replaces your changes on the next run) or empty the box.
 
