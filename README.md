@@ -219,6 +219,7 @@ Put it after a text model (or any node that outputs a STRING): the generated tex
 
 - **pause** on (default): when a new text arrives, the flow stops. Edit it and press **Run** again to continue with your text; that run does not ask the model again (unless its output also feeds other nodes).
 - **pause** off: the text goes straight on. Your later edits are used while the model returns the same text; a different answer replaces them.
+- The model's text is shown in gray; the words you type or change are white (classic LiteGraph frontend).
 - The text and your edits are saved with the workflow.
 
 With pause on and a randomized seed on the text model, the runs alternate: one asks the model and stops, the next continues with your text.
