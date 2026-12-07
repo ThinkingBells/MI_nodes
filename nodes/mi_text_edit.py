@@ -20,9 +20,9 @@ class MI_text_edit:
             "required": {
                 # lazy: not requested (so the model does not run) when continuing after a pause
                 "text": ("STRING", {"forceInput": True, "lazy": True}),
-                "edited": ("STRING", {"multiline": True, "default": ""}),
                 "pause": ("BOOLEAN", {"default": True,
                                       "tooltip": "Stop on a new text so you can edit it before it goes on."}),
+                "edited": ("STRING", {"multiline": True, "default": ""}),
                 "source": ("STRING", {"default": ""}),  # last text received
                 "hold": ("BOOLEAN", {"default": False}),  # paused: next run uses your text
             },
