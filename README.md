@@ -217,7 +217,7 @@ A box editor drawn directly on the node's canvas, so it works in the **classic L
 
 Put it after a text model (or any node that outputs a STRING): the generated text appears in a box you can edit, and the node outputs your version.
 
-- **pause** on (default): when a new text arrives, the flow stops. Edit it and press **Run** again to continue with your text; the model is not asked again on that run.
+- **pause** on (default): when a new text arrives, the flow stops. Edit it and press **Run** again to continue with your text; that run does not ask the model again (unless its output also feeds other nodes).
 - **pause** off: the text goes straight on. Your later edits are used while the model returns the same text; a different answer replaces them.
 - The text and your edits are saved with the workflow.
 

@@ -35,12 +35,12 @@ class MI_text_edit:
     CATEGORY = "MI nodes"
 
     def check_lazy_status(self, edited, pause, source, hold, text=None):
-        if pause and hold:
+        if hold:  # also when pause was switched off after pausing
             return []
         return ["text"] if text is None else []
 
     def run(self, edited, pause, source, hold, text=None):
-        if pause and hold:
+        if hold:  # also when pause was switched off after pausing
             return {"ui": {"mi_text_resumed": [True]}, "result": (edited,)}
         text = text or ""
         if text == source:
