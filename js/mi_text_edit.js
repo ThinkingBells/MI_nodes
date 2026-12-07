@@ -3,7 +3,7 @@ import { app } from "../../scripts/app.js";
 const MODEL_COLOR = "#999"; // text from the model
 const OWN_COLOR = "#fff"; // words you typed or changed
 const ACCENT = "#e0702d";
-const MODES = ["original", "edited"];
+const MODES = ["original", "edit"];
 const MARGIN = 15;
 const BTN_H = 22;
 
@@ -55,7 +55,7 @@ function paint(node) {
     }
     if (layer.parentElement !== area.parentElement) area.after(layer);
 
-    area.readOnly = find("mode")?.value !== "edited";
+    area.readOnly = find("mode")?.value !== "edit";
     const value = area.value, source = String(find("source")?.value ?? "");
     const box = [area.offsetLeft + area.clientLeft, area.offsetTop + area.clientTop, area.clientWidth, area.clientHeight];
     const key = JSON.stringify([value, source, box]);
@@ -81,7 +81,7 @@ const GAP = 10; // space between the two buttons
 const SW_W = 34;
 const SW_H = 18;
 
-// "original | edited" button, plus the FIRST switch (kept in the hidden `first` widget)
+// "original | edit" button, plus the FIRST switch (kept in the hidden `first` widget)
 function modeButton(node, name) {
     const first = (n) => n.widgets?.find((w) => w.name === "first");
     return node.addCustomWidget({
@@ -182,7 +182,9 @@ app.registerExtension({
         const onConfigure = nodeType.prototype.onConfigure;
         nodeType.prototype.onConfigure = function () {
             onConfigure?.apply(this, arguments);
-            if (MODES.includes(find(this, "mode")?.value)) return;
+            const mode = find(this, "mode");
+            if (mode?.value === "edited") mode.value = MODES[1]; // name used in 1.7.0
+            if (MODES.includes(mode?.value)) return;
             for (const [name, value] of [["mode", MODES[0]], ["edited", ""], ["source", ""]]) {
                 const w = find(this, name);
                 if (w) w.value = value;

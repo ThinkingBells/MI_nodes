@@ -5,7 +5,7 @@ class MI_text_edit:
     """Shows an incoming text (e.g. the answer of a text model) and lets you take it over.
 
     original: the text goes straight on and the box is read only.
-    edited: you can change the box, and your text is used; new incoming texts are ignored,
+    edit: you can change the box, and your text is used; new incoming texts are ignored,
     so the model is not asked and your changes are never overwritten. With an empty box
     the first text is fetched and the flow stops there so you can edit it.
 
@@ -16,7 +16,7 @@ class MI_text_edit:
 
     DESCRIPTION = (
         "original: the incoming text goes straight on. "
-        "edited: change the text and it is used instead; new incoming texts are ignored. "
+        "edit: change the text and it is used instead; new incoming texts are ignored. "
         "FIRST on: the nodes before this one are not run; the box text is used."
     )
 
@@ -40,18 +40,18 @@ class MI_text_edit:
     CATEGORY = "MI nodes"
 
     def check_lazy_status(self, mode, edited, source, first=False, text=None):
-        if first or (mode == "edited" and edited.strip()):
+        if first or (mode in ("edit", "edited") and edited.strip()):
             return []
         return ["text"] if text is None else []
 
     def run(self, mode, edited, source, first=False, text=None):
         if first and not edited.strip():
             return {"result": (ExecutionBlocker("MI Text Edit: FIRST is on and the box is empty."),)}
-        if first or (mode == "edited" and edited.strip()):
+        if first or (mode in ("edit", "edited") and edited.strip()):
             return {"result": (edited,)}
         text = text or ""
-        # in edited mode with an empty box: show the text and wait for your changes
-        out = ExecutionBlocker(None) if mode == "edited" else text
+        # in edit mode with an empty box: show the text and wait for your changes
+        out = ExecutionBlocker(None) if mode in ("edit", "edited") else text
         return {"ui": {"mi_text": [text]}, "result": (out,)}
 
 
