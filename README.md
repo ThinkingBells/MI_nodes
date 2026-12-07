@@ -215,13 +215,12 @@ A box editor drawn directly on the node's canvas, so it works in the **classic L
 
 ## MI Text Edit
 
-Put it after a text model (or any node that outputs a STRING). A button at the top chooses what it does:
-
 ![MI Text Edit node](images/mi_text_edit.png)
+
+Put it after a text model (or any node that outputs a STRING). A button at the top chooses what it does:
 
 - **original** (default): the text goes straight on, without stopping. The box shows it, read only.
 - **edited**: you can change the text and your version is used. New incoming texts are ignored, so your changes are not overwritten. If the box is empty, the first text is fetched and the flow stops so you can edit it.
-
 - **FIRST** switch (orange = on): the flow starts at this node. What comes before it is not run and the text in the box is sent on, in either mode. Turning FIRST off goes back to **original**, and going back to original discards your edits at once. A node before it still runs if its output is also connected somewhere else (a preview, a sound node...).
 
 The model's text is shown in gray and the words you type or change in white (classic LiteGraph frontend). To get a new text, go back to **original** and run, or empty the box.
