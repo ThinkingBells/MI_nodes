@@ -131,7 +131,14 @@ function modeButton(node, name) {
             } else {
                 this.value = pos[0] < (MARGIN + split) / 2 ? MODES[0] : MODES[1];
             }
+            // back in original your edits are discarded: show the model's text again
+            if (this.value === MODES[0]) {
+                const find = (n) => mouseNode.widgets?.find((w) => w.name === n);
+                const edited = find("edited"), source = find("source");
+                if (edited && source) edited.value = source.value;
+            }
             mouseNode.setDirtyCanvas(true, true);
+            paint(mouseNode);
             return true;
         },
     });
