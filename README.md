@@ -8,7 +8,7 @@
 [![ComfyUI](https://img.shields.io/badge/ComfyUI-custom%20nodes-1fb6d5.svg)](https://github.com/comfyanonymous/ComfyUI)
 [![Comfy Registry](https://img.shields.io/badge/Comfy%20Registry-mi--nodes-blue.svg)](https://registry.comfy.org/publishers/thinkingbells/nodes/mi-nodes)
 
-**A pack of seven ComfyUI custom nodes** for everyday Stable Diffusion work: stack LoRAs with remembered (and Civitai-searchable) trigger words, pick embeddings from a dropdown, rate your diffusion models, compare three images side by side, save only the results you like, and get a sound when a long run reaches a point.
+**A pack of eight ComfyUI custom nodes** for everyday Stable Diffusion work: stack LoRAs with remembered (and Civitai-searchable) trigger words, pick embeddings from a dropdown, rate your diffusion models, compare three images side by side, save only the results you like, and get a sound when a long run reaches a point.
 
 All nodes live under one menu category, **`MI nodes`**, and show the same **MI nodes** badge.
 
@@ -21,6 +21,7 @@ All nodes live under one menu category, **`MI nodes`**, and show the same **MI n
 | [MI Save Image](#mi-save-image) | Preview in `temp`, copy to `output` only when you press **SAVE** |
 | [MI Reroute Sound](#mi-reroute-sound) | A minimal reroute that plays a WAV sound when the flow passes through it |
 | [MI Bounding Boxes](#mi-bounding-boxes) | Draw labelled boxes on a canvas inside the node (classic LiteGraph) for MOSS-Image and Ideogram |
+| [MI Text Edit](#mi-text-edit) | Shows the answer of a text model in a box you can edit before it goes on |
 
 ## Installation
 
@@ -211,6 +212,16 @@ A box editor drawn directly on the node's canvas, so it works in the **classic L
 **Outputs:** `preview` (IMAGE), `bboxes` (BOUNDING_BOX, pixels), `elements` (ARRAY, `bbox` = `[ymin, xmin, ymax, xmax]` on a 0-1000 grid), `width`, `height`, `character_boxes` (STRING such as `1, 3`: the boxes whose checkbox at the right of the row is ticked; wire it to the `character_boxes` field of MOSS-Image Layout Prompt).
 
 ---
+
+## MI Text Edit
+
+Put it after a text model (or any node that outputs a STRING): the generated text appears in a box you can edit, and the node outputs your version.
+
+- **pause** on (default): when a new text arrives, the flow stops. Edit it and press **Run** again to continue with your text; the model is not asked again on that run.
+- **pause** off: the text goes straight on. Your later edits are used while the model returns the same text; a different answer replaces them.
+- The text and your edits are saved with the workflow.
+
+With pause on and a randomized seed on the text model, the runs alternate: one asks the model and stops, the next continues with your text.
 
 ## Where the data is stored
 
